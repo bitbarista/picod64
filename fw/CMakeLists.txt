@@ -19,11 +19,13 @@ set_source_files_properties(fatfs/ff.c fatfs/ffunicode.c PROPERTIES COMPILE_OPTI
 # beside the disk's GCR (252 KB), so it runs from flash and the core's per-cycle code is
 # placed in SRAM (FF_HOT -> .time_critical); build.sh fails if any of it lands in flash.
 # Core 1's other code is __not_in_flash too (fw/pico_main.c).
-# stacks in the scratch banks: core 1 1.34 KB (816 bytes the most used, serial 's'; 3 KB until 2026-11-13, when the
+# stacks in the scratch banks: core 1 1.25 KB (816 bytes the most used, serial 's'; 3 KB until 2026-11-13, when the
 # bank's other 2.6 KB took more of core 1's rarely run code, FF_SCRATCH); core 0 3 KB (FatFs keeps a FIL with its 512-byte buffer on the stack; the
 # most measured is 1.7 KB, serial 's'), the bank's other 1 KB holds the logic analyser / sniffer ring (fw/pico_main.c
 # la_t, 1 KB-aligned for its DMA: in main RAM its padding cost up to 1 KB, 2026-11-08)
-target_compile_definitions(picod64 PRIVATE PICO_STACK_SIZE=0xC00 PICO_CORE1_STACK_SIZE=0x560 PICO_HEAP_SIZE=0x100)
+# core 1's stack was 0x560 (1376 bytes): FF_SCRATCH code is 2696 bytes with the reference toolchain (14.2.rel1) but 2792 with newer distro
+# toolchains, 72 too many for the 4 KB bank. 0x500 (1280 bytes) leaves 2816 for the code; check the use with serial 's'
+target_compile_definitions(picod64 PRIVATE PICO_STACK_SIZE=0xC00 PICO_CORE1_STACK_SIZE=0x500 PICO_HEAP_SIZE=0x100)
 # the system clock (fw/pico_main.c SYS_MHZ): bash fw/build.sh with SYS_MHZ=200 for the out-of-spec test build
 if(DEFINED SYS_MHZ)
   target_compile_definitions(picod64 PRIVATE SYS_MHZ=${SYS_MHZ})
@@ -45,3 +47,10 @@ pico_generate_pio_header(picod64 ${CMAKE_CURRENT_LIST_DIR}/atn_gate.pio)
 pico_generate_pio_header(picod64 ${CMAKE_CURRENT_LIST_DIR}/iec_sniff.pio)
 target_link_libraries(picod64 pico_stdlib pico_multicore hardware_spi hardware_i2c hardware_pio hardware_dma hardware_pwm hardware_irq hardware_flash)
 pico_add_extra_outputs(picod64)
+
+# print statistics
+target_link_options(picod64 PRIVATE
+    -Wl,--print-memory-usage
+)
+
+

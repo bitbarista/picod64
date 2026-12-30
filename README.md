@@ -197,6 +197,8 @@ real 1541 or another drive to hand, whether it works there helps a lot.
 
 ## Building one
 
+ECAD Forge · [PicoD64 schematic](https://ecadforge.app/?url=https%3A%2F%2Fgithub.com%2Fbitbarista%2Fpicod64%2Fblob%2Fmain%2Fhardware%2Fpicod64.kicad_sch&view=schematic) · [PicoD64 PCB](https://ecadforge.app/?url=https%3A%2F%2Fgithub.com%2Fbitbarista%2Fpicod64%2Fblob%2Fmain%2Fhardware%2Fpicod64.kicad_pcb&view=pcb)
+
 1. **Order the board** from JLCPCB ([referral link](https://jlcpcb.com/?from=PBTJYEXOJNFQR)) or
    any fab: [`picod64-rev1.1-gerbers.zip`](https://github.com/bitbarista/picod64/releases/latest/download/picod64-rev1.1-gerbers.zip) (also in [`hardware/fab/`](hardware/fab/)), 2 layers, 1.6 mm.
 2. **Buy the parts:** [`hardware/fab/BUY.md`](hardware/fab/BUY.md), with a ready-made Farnell upload file in [`hardware/fab/`](hardware/fab/). Farnell
